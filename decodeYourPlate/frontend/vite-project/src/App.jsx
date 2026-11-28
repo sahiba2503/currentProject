@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-
+import "./App.css"
 // Decode Your Plate
 
 function Decode() {
@@ -90,7 +90,7 @@ else {
   }
 
   return (
-    <div>
+    <div className="form-container">
       <h2>Decode Your Plate</h2>
 
       <form onSubmit={foodDetails}>
