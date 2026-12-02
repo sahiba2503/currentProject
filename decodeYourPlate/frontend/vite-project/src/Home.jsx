@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
-
+import { useNavigate } from 'react-router';
 // Decode Your Plate
 
 function Home() {
+  const navigate = useNavigate();
   const [foodname, setFoodname] = useState("");
   const [foods, setFoods] = useState([]);
   const [error , setError] = useState("");
+  
 
   // GET API: Fetch existing foods
   useEffect(() => {
@@ -92,7 +94,8 @@ else {
   return (
     <div className="form-container">
       <h2>Decode Your Plate</h2>
-
+     <button onClick={()=>{navigate("/signUp")}}>Sign Up</button>
+     <button onClick = {()=>{navigate("/signIn")}}>Sign In</button>
       <form onSubmit={foodDetails}>
         <input
           type='text'
