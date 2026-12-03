@@ -11,10 +11,8 @@ function SignIn() {
           <input placeholder='✉️john@doe.dev' />
             </div>
         <div className='claimbtn'>
-          <button className='createbtn'>⩥Email me a magic link</button>
-          <button>Continue with Google</button>
-          <button>Continue with GitHub</button>
-                  </div>
+          <button className='createbtn'>Click</button>
+                           </div>
       
     </div>
   );
