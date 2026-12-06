@@ -1,74 +1,84 @@
 
-
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 function TodoTask() {
-
-  // Store the current input value
+  // Store input value
   const [taskName, setTaskName] = useState("");
 
-  // Store all tasks in an array
+  // Store all tasks
   const [tasks, setTasks] = useState([]);
 
-  //update task 
+  // Store update index
   const [updateindex, setUpdateindex] = useState(false);
 
-  // Handle form submission
+  // Fetch API data when component loads
+  useEffect(() => {
+    fetch("https://jsonplaceholder.typicode.com/todos?_limit=5")
+      .then((response) => response.json())
+      .then((data) => {
+        setTasks(data);
+      })
+      .catch((error) => {
+        console.log("Error fetching tasks:", error);
+      });
+  }, []);
+
+  // Add and update task
   function taskDetail(e) {
     e.preventDefault();
 
-    // Check if input is empty
-    if(updateindex == false){
- if (taskName.trim() === "") {
+    if (taskName.trim() === "") {
       return;
     }
-    else {
-      // Add new task to the array
-      setTasks([...tasks, taskName]);
 
-      // Clear the input field
-      setTaskName("");
-    }
-    }
-    else{
-      const updatedTask = tasks.map((value,index)=>{
-        if(updateindex === index ){
-          return taskName;
+    // Update existing task
+    if (updateindex !== false) {
+      const updatedTask = tasks.map((value, index) => {
+        if (updateindex === index) {
+          return { ...value, title: taskName };
         }
-        else{
-          return value;
-        }
-      })
+        return value;
+      });
+
       setTasks(updatedTask);
       setUpdateindex(false);
       setTaskName("");
-    }
-   
+    } 
     
+    // Add new task
+    else {
+      const newTask = {
+        userId: 1,
+        id: Date.now(),
+        title: taskName,
+        completed: false
+      };
+
+      setTasks([...tasks, newTask]);
+      setTaskName("");
+    }
   }
-  function handleDeleteTask(index){
-    const updatedTask = tasks.filter((value,ind)=>{
-           if(index !== ind){
-            return value;
-           }
-    })
+
+  // Delete task
+  function handleDeleteTask(index) {
+    const updatedTask = tasks.filter((value, ind) => {
+      return index !== ind;
+    });
+
     setTasks(updatedTask);
   }
-  function handleUpdateTask(index){
-setTaskName(tasks[index]);
-setUpdateindex(index);
-   
+
+  // Update task
+  function handleUpdateTask(index) {
+    setTaskName(tasks[index].title);
+    setUpdateindex(index);
   }
 
-
   return (
-    <div>
-
+    <div className="todoTask">
       <h2>My Todo App</h2>
 
       <form onSubmit={taskDetail}>
-
         <input
           type="text"
           value={taskName}
@@ -76,26 +86,31 @@ setUpdateindex(index);
           onChange={(e) => setTaskName(e.target.value)}
         />
 
-        <button type="submit">Add Task</button>
-
+        <button type="submit">
+          {updateindex !== false ? "Update Task" : "Add Task"}
+        </button>
       </form>
 
       {/* Display all tasks */}
       <ul>
         {tasks.map((task, index) => {
           return (
-            <li key={index}>
-              {task}
-              <button onClick={()=>handleDeleteTask(index)}>D</button>
-              <button onClick={()=>handleUpdateTask(index)}>U</button>
+            <li key={task.id}>
+              {task.title}
+
+              <button onClick={() => handleDeleteTask(index)}>
+                Delete
+              </button>
+
+              <button onClick={() => handleUpdateTask(index)}>
+                Update
+              </button>
             </li>
           );
         })}
       </ul>
-
     </div>
   );
 }
 
 export default TodoTask;
-
